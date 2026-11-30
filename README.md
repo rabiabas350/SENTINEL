@@ -1,29 +1,106 @@
 # SENTINEL – AI-Powered Secure QR Authentication, AI Text Detection & Humanization, Digital Trust Platform
 
-Flask + SQLite + vanilla JS. Signatures: **ML-DSA-65 (Dilithium)** via `pqcrypto` (no RSA/ECC fallback). Hash: SHA-256.
+**Building a Safer and More Secure Digital World**
 
-## New in this version
-- **AI Text Detector** (`/ai-text`): AI-like % and human-like %, sentence-level red / yellow / green highlighting with reasons. NLP feature scoring (stock phrases, sentence-length burstiness, contractions, vocabulary variety). Optional TF-IDF + Logistic Regression model: `python train_ai_model.py data.csv` (columns `text,label`), blended automatically. Results are **estimates, not proof**.
-- **Humanizer** (`/humanizer`): rewrites the whole text or only the selected part (Light / Standard / Strong). Shows original vs rewritten, word-level diff, AI estimate before/after, **download TXT/PDF**, and **generates a new SHA-256 + ML-DSA-signed QR** for the humanized text. Scanning that QR shows the text with its AI analysis.
-- **Reviews & Voting** (`/community`): star feedback + admin-created polls (2-8 options). One vote per user per poll (DB `UNIQUE(poll_id,user_id)`), results (bars + Chart.js) after voting, admin can close/reopen/delete polls and hide feedback. A demo poll is created on first run.
-- **Documents** (`/documents`): sign a PDF/TXT (SHA-256 + ML-DSA), verify later: VERIFIED / MODIFIED / UNKNOWN.
-- **Security**: private keys are encrypted at rest with **AES-256-GCM**; humanizer records carry an **HMAC-SHA256** tag checked on every view/download/QR; passwords use **PBKDF2-HMAC-SHA256**.
-- **UI**: responsive (phone drawer menu), dark/light, animated particle background, CSS-3D rotating QR cube, 3D tilt cards, animated counters/meters. No external fonts or images; only Chart.js/jsQR load from jsDelivr.
+## About the Project
 
-## Install (Windows / PowerShell / VS Code)
+SENTINEL is an AI-powered digital security platform designed to provide secure QR authentication, AI text detection and humanization, phishing prevention, and digital product and document verification.
+
+We developed this project through teamwork and collaboration. All team members worked together, shared ideas, and contributed to different modules to build an integrated digital trust and security platform.
+
+## Project Demo
+
+Watch our project demonstration:
+https://youtu.be/qxdz35sK6_g?si=8GzamVhvYZrWuFmj
+
+## Technologies Used
+
+- Python and Flask
+- SQLite Database
+- HTML, CSS and JavaScript
+- Post-Quantum Cryptography (ML-DSA-65)
+- SHA-256 Hashing
+- AES-256-GCM Encryption
+- ChaCha20-Poly1305
+- HMAC-SHA256
+- PBKDF2-HMAC-SHA256
+
+## Key Features
+
+- Secure QR Code Generation and Verification
+- ML-DSA-65 Post-Quantum Digital Signatures
+- AI Text Detection with Sentence-Level Analysis
+- AI Text Humanization
+- Phishing URL Detection
+- Product and Document Verification
+- SHA-256 Integrity Checking
+- AES-256-GCM Private Key Protection
+- HMAC-SHA256 Data Authentication
+- Reviews and Voting System
+- Interactive Responsive Dashboard
+
+## Installation and Setup
+
+### 1. Clone Repository
+
+```powershell
+git clone https://github.com/rabiabas350/SENTINEL.git
+cd SENTINEL
+```
+
+### 2. Create Virtual Environment
+
 ```powershell
 python -m venv venv
-.\venv\Scripts\Activate.ps1      # if blocked: Set-ExecutionPolicy -Scope Process Bypass
+```
+
+### 3. Activate Virtual Environment
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+If execution is blocked:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+```
+
+### 4. Install Dependencies
+
+```powershell
 pip install -r requirements.txt
+```
+
+### 5. Verify ML-DSA Installation
+
+```powershell
 python -c "from pqcrypto.sign.ml_dsa_65 import generate_keypair; print('ML-DSA OK')"
+```
+
+### 6. Run Application
+
+```powershell
 python app.py
 ```
-Open http://127.0.0.1:5000. First run prints the **admin password** (or set `$env:ADMIN_PASSWORD="..."` first). Register normal users on /register.
-Tests: `python -m unittest test_app -v`
 
-## Design notes
-- ML-DSA-65 signatures (~3.3 KB) do not fit in a QR, so the QR holds `PQCQR1|<id>|<sha256>`; payload and signature are stored server-side. Scanning checks hash, signature, key version, revocation and expiry.
-- Keep `instance/` (DB, `master.key`, encrypted keys) out of version control and back it up. Or set `SENTINEL_MASTER_KEY` (64 hex chars). If an old plain key file exists it still works.
-- Phishing: rule-based scoring, URLs are never fetched or opened.
-- Password reset has no mail server: the link is shown on screen (demo only).
-- Production: run behind HTTPS and set `SESSION_COOKIE_SECURE=True`.
+Open in browser:
+
+http://127.0.0.1:5000
+
+## Security Notes
+
+- ML-DSA-65 signatures are stored server-side; QR codes contain an identifier and SHA-256 hash.
+- Private keys are encrypted using AES-256-GCM.
+- Passwords are protected using PBKDF2-HMAC-SHA256.
+- Phishing detection uses rule-based URL scoring. URLs are not fetched or opened.
+- The AI text detector provides estimates, not guaranteed proof of AI-generated content.
+- For production deployment, HTTPS and secure session cookies should be enabled.
+
+## Teamwork & Collaboration
+
+We worked together as a team, divided responsibilities, shared technical ideas, and collaborated throughout the development process.
+
+---
+
+**SENTINEL – Together Towards a Secure Digital Future.**
