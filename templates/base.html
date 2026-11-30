@@ -1,0 +1,14 @@
+<!doctype html><html lang=en data-theme=dark><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#060b1c"><title>SENTINEL · Digital Trust Platform</title>
+<link rel=stylesheet href="{{url_for('static',filename='style.css')}}">
+<script>try{document.documentElement.dataset.theme=localStorage.theme||'dark'}catch(e){}</script></head><body class="{{'' if me else 'noside'}}"><canvas id=fx></canvas>
+{% macro N(ep,icon,label,extra='') %}<a href="{{url_for(ep)}}" class="{{'on' if request.endpoint==ep or (ep=='humanizer_page' and request.endpoint in ('humanizer_result',))}}"><b>{{icon}}</b>{{label}}{{extra|safe}}</a>{% endmacro %}
+{% if me %}<header class=top><button id=menu aria-label=Menu>☰</button><div class=brand><i>🛡</i><span>SENTINEL</span></div></header>
+<nav class=side><div class=brand><i>🛡</i><span>SENTINEL</span></div>
+{{N('dashboard','📊','Dashboard')}}<hr>{{N('ai_page','🧠','AI Text Detector')}}{{N('humanizer_page','✍️','Humanizer')}}<hr>
+{{N('qr_page','🔳','QR Generator')}}{{N('scan','📷','Scanner')}}{{N('phishing','🎣','Phishing Check')}}{{N('documents','📄','Documents')}}{{N('products','📦','Products')}}<hr>
+{{N('community','🗳️','Reviews & Voting')}}{{N('history','🕘','History')}}{{N('notifications','🔔','Alerts', ('<span class=badge>%d</span>'%unread) if unread else '')}}{{N('profile','👤','Profile')}}
+{% if me.role=='admin' %}{{N('admin','⚙️','Admin')}}{% endif %}<div class=sp></div>
+<a href="#" onclick="toggleTheme();return false"><b>🌗</b>Dark / Light</a>
+<form method=post action="{{url_for('logout')}}"><input type=hidden name=csrf value="{{csrf}}"><button style="width:100%" class=r>Logout ({{me.username}})</button></form></nav>{% endif %}
+<main>{% for m in get_flashed_messages(with_categories=true) %}<div class="flash {{m[0]}}">{{m[1]}}</div>{% endfor %}{% block c %}{% endblock %}</main>
+<script src="{{url_for('static',filename='app.js')}}"></script></body></html>

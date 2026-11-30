@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block c %}<h2>🔳 Secure QR Generator</h2><div class=card><form method=post><input type=hidden name=csrf value="{{csrf}}">
+<select name=kind><option value=url>URL</option><option value=custom>Custom info</option><option value=text>Text (AI-analysable)</option></select> <input name=days type=number min=1 placeholder="Expires in days (optional)">
+<textarea name=data placeholder="One entry per line (each line = one QR; batch up to 50)" required></textarea><button>Generate &amp; sign (ML-DSA-65)</button></form></div>
+<div class=card><form><input name=s placeholder=Search value="{{request.args.get('s','')}}"><button>Search</button></form> <a class=btn href="{{url_for('report',kind='qr',fmt='csv')}}">CSV</a> <a class=btn href="{{url_for('report',kind='qr',fmt='pdf')}}">PDF</a>
+<table><tr><th>QR</th><th>ID</th><th>Data</th><th>Key</th><th>Expires</th><th>Status</th></tr>{% for r in rows %}
+<tr><td><img src="{{url_for('qr_png',qid=r.qr_id)}}" width=70></td><td>{{r.qr_id}}</td><td>{{r.payload[:90]}}</td><td>v{{r.key_version}}</td><td>{{r.expires or '-'}}</td>
+<td>{% if r.revoked %}<span class="pill invalid">revoked</span>{% else %}<span class="pill safe">active</span>{% endif %}<br><a href="{{url_for('qr_png',qid=r.qr_id)}}" download>PNG</a></td></tr>{% endfor %}</table></div>{% endblock %}

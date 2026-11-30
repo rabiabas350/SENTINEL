@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block c %}<h2>🗳️ Reviews &amp; Voting</h2>
+<div class="grid w"><div class="card tilt reveal"><small>Community rating</small><div class=big-n><span data-count="{{st.avg}}">{{st.avg}}</span> <span style="color:#fbbf24">★</span></div><small>{{st.total}} review(s)</small><canvas id=rc height=110 style="margin-top:10px"></canvas></div>
+<div class="card reveal"><h3>⭐ Share your feedback</h3><form method=post><input type=hidden name=csrf value="{{csrf}}"><input type=hidden name=form value=feedback>
+<div class=stars>{% for i in [5,4,3,2,1] %}<input type=radio name=rating id="r{{i}}" value="{{i}}"><label for="r{{i}}" title="{{i}} stars">★</label>{% endfor %}</div>
+<div class=row><select name=context><option value=general>General</option><option value=humanizer>Humanizer</option><option value=ai_detector>AI Text Detector</option><option value=qr>QR codes</option><option value=phishing>Phishing check</option><option value=products>Products</option><option value=documents>Documents</option></select></div>
+<textarea name=comment maxlength=500 style="min-height:80px" placeholder="Write your review (optional, max. 500 characters)"></textarea><button>Submit feedback</button></form></div></div>
+<h3>Polls</h3>
+{% for x in polls %}{% set show = x.mine or x.p.closed or admin %}<div class="card reveal"><div class=row style="justify-content:space-between"><h3 style="margin:0">{{x.p.question}}</h3><span class="pill {{'invalid' if x.p.closed else 'safe'}}">{{'closed' if x.p.closed else 'open'}}</span></div>
+{% if not x.mine and not x.p.closed %}<form method=post><input type=hidden name=csrf value="{{csrf}}"><input type=hidden name=form value=vote><input type=hidden name=poll_id value="{{x.p.id}}">
+{% for o in x.opts %}<label class=opt><input type=radio name=option_id value="{{o.id}}" required> {{o.label}}</label>{% endfor %}<button>Submit vote</button> <small>One vote per poll. Results appear after you vote.</small></form>
+{% else %}{% if x.mine %}<div class="flash green">✔ You have voted in this poll.</div>{% endif %}
+<div class=cols><div>{% for o in x.opts %}<div class=bar><i data-w="{{o.pct}}"></i><span><em style="font-style:normal">{{o.label}}{% if o.id==x.mine %} ✔{% endif %}</em><em style="font-style:normal">{{o.n}} · {{o.pct}}%</em></span></div>{% endfor %}<small>Total votes: {{x.total}}</small></div><div><canvas id="pc{{x.p.id}}" height=150></canvas></div></div>{% endif %}</div>
+{% else %}<div class=card>No polls yet.{% if admin %} Create one in the Admin panel.{% endif %}</div>{% endfor %}
+<div class=card><h3>Latest reviews</h3>{% for r in reviews %}<div class=flash style="background:rgba(120,150,230,.1)"><b>{{r.username}}</b> <span style="color:#fbbf24">{{'★'*r.rating}}{{'☆'*(5-r.rating)}}</span> <small>· {{r.context}} · {{r.created}}</small>{% if r.comment %}<br>{{r.comment}}{% endif %}</div>{% else %}<p>No reviews yet. Be the first!</p>{% endfor %}</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script>
+Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue('--mut')||'#8fa3c8';
+new Chart(rc,{type:'bar',data:{labels:['1★','2★','3★','4★','5★'],datasets:[{data:{{st.dist|tojson}},backgroundColor:'#fbbf24',borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+const POLLS=[{% for x in polls %}{id:{{x.p.id}},labels:{{x.opts|map(attribute='label')|list|tojson}},data:{{x.opts|map(attribute='n')|list|tojson}}}{{',' if not loop.last}}{% endfor %}];
+POLLS.forEach(p=>{const c=document.getElementById('pc'+p.id);if(c)new Chart(c,{type:'doughnut',data:{labels:p.labels,datasets:[{data:p.data,backgroundColor:['#3b82f6','#8b5cf6','#22d3ee','#22c55e','#eab308','#f97316','#ef4444','#ec4899'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom'}}}})});</script>{% endblock %}

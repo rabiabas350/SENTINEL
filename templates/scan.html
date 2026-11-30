@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block c %}<h2>📷 QR Scanner &amp; Verification</h2><div class=grid><div class=card><video id=v playsinline></video><br><button id=cam>Start camera</button>
+<p>Or upload image: <input type=file id=f accept="image/*"></p><p>Or paste QR text: <input id=t style="width:70%"><button id=go>Check</button></p><canvas id=cv hidden></canvas></div>
+<div class=card id=out><p>Result will appear here. Scanned URLs are never opened automatically.</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><script>
+const ICON={green:'🟢',red:'🔴',yellow:'🟡'},CSRF="{{csrf}}",$=i=>document.getElementById(i);let stream,busy=false;
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+async function check(text){if(busy)return;busy=true;const r=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF':CSRF},body:JSON.stringify({text})});const j=await r.json();
+$('out').innerHTML=`<div class="res ${j.color}"><b>${ICON[j.color]} ${esc(j.title)}</b></div><ul>${j.details.map(d=>'<li>'+esc(d)+'</li>').join('')}</ul>`+(j.text?`<h4>Text content</h4>`+(j.text.sentences?`<div>AI-like <b>${j.text.ai}%</b> · human-like <b>${j.text.human}%</b> · ${esc(j.text.verdict)}</div><div class=meter><i class=m-ai style="width:${j.text.ai}%"></i></div><p>${j.text.sentences.map(s=>`<span class="hl hl-${s.level}" title="${s.ai}% AI-like">${esc(s.text)}</span>`).join(' ')}</p><small>Estimate only, not proof of authorship.</small>`:`<div class=box>${esc(j.text.text)}</div>`):'')+(j.product?`<h4>Product</h4><p>${esc(j.product.name)} · ${esc(j.product.brand||'')} · batch ${esc(j.product.batch||'')} · ${esc(j.product.mname||'')} · ID ${esc(j.product.product_id)}</p>`:'');
+setTimeout(()=>busy=false,2500)}
+function decode(img,w,h){const c=$('cv'),x=c.getContext('2d');c.width=w;c.height=h;x.drawImage(img,0,0,w,h);return jsQR(x.getImageData(0,0,w,h).data,w,h)}
+$('cam').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('v').srcObject=stream;$('v').play();
+(function loop(){if($('v').videoWidth){const c=decode($('v'),$('v').videoWidth,$('v').videoHeight);if(c)check(c.data)}requestAnimationFrame(loop)})()}catch(e){alert('Camera unavailable: '+e.message+' (use localhost or HTTPS)')}};
+$('f').onchange=e=>{const i=new Image();i.onload=()=>{const c=decode(i,i.width,i.height);c?check(c.data):$('out').innerHTML='<div class="res yellow">No QR code found in image</div>'};i.src=URL.createObjectURL(e.target.files[0])};
+$('go').onclick=()=>check($('t').value)</script>{% endblock %}

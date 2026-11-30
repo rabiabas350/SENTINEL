@@ -1,0 +1,7 @@
+Flask>=3.0
+qrcode[pil]>=7.4
+pqcrypto>=0.3.4
+reportlab>=4.0
+cryptography>=42.0
+# optional: only for train_ai_model.py (TF-IDF + Logistic Regression)
+scikit-learn>=1.3

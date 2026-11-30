@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block c %}<h2>🧠 AI Text Detector</h2>
+<div class="card reveal"><form method=post><input type=hidden name=csrf value="{{csrf}}"><textarea name=text id=t placeholder="Paste text here (min. 15 words, max. 6000 characters)..." required>{{text}}</textarea>
+<div class=row><button>Analyze text</button><small data-wc="#t"></small></div></form></div>
+{% if res %}<div class="grid w"><div class="card tilt"><small>AI-like probability</small><div class=big-n data-count="{{res.ai}}">{{res.ai}}</div><div class=meter><i class=m-ai data-w="{{res.ai}}"></i></div>
+<small>Human-like probability</small><div class=big-n data-count="{{res.human}}">{{res.human}}</div><div class=meter><i class=m-hu data-w="{{res.human}}"></i></div></div>
+<div class="card tilt"><h3>{{res.verdict}}</h3><p>{{res.words}} words · {{res.sentences|length}} sentences · burstiness {{res.burstiness}} · vocabulary variety {{res.ttr}}</p>
+<div class="flash yellow">⚠ {{res.note}}</div><div class=row><button class=g type=button onclick="sendToHumanizer(document.getElementById('t').value)">✍️ Humanize this text</button></div></div></div>
+<div class="card reveal"><h3>Sentence-level result</h3><div class=legend><span><i style="background:#ef4444"></i>High AI-like</span><span><i style="background:#eab308"></i>Mixed / uncertain</span><span><i style="background:#22c55e"></i>More human-like</span></div><p style="margin-top:12px">
+{% for s in res.sentences %}<span class="hl hl-{{s.level}}" title="{{s.ai}}% AI-like{% if s.why %} · {{s.why|join('; ')}}{% endif %}">{{s.text}}</span> {% endfor %}</p><small>Tap/hover a sentence to see why it was scored that way.</small></div>{% endif %}
+<div class=card><h3>Recent analyses</h3><table><tr><th>Source</th><th>Excerpt</th><th>AI %</th><th>Human %</th><th>When</th></tr>{% for r in recent %}<tr><td>{{r.source}}</td><td>{{r.excerpt[:70]}}</td><td>{{r.ai_pct}}</td><td>{{r.human_pct}}</td><td>{{r.created}}</td></tr>{% else %}<tr><td colspan=5>None yet.</td></tr>{% endfor %}</table>
+<a class=btn href="{{url_for('report',kind='ai',fmt='csv')}}">CSV</a> <a class=btn href="{{url_for('report',kind='ai',fmt='pdf')}}">PDF</a></div>{% endblock %}

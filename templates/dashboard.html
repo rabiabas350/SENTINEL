@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block c %}
+<div class="card hero reveal"><div><h2>Welcome, {{me.username}} 👋</h2><p>Your Digital Trust centre: QR authentication, AI text analysis, phishing defence, documents, products and community feedback in one place.</p>
+<div class=row><a class=btn href="{{url_for('ai_page')}}">🧠 Analyze text</a><a class="btn o" href="{{url_for('humanizer_page')}}">✍️ Humanize</a><a class="btn o" href="{{url_for('qr_page')}}">🔳 New QR</a></div></div><div class="scene float"><div class=cube></div></div></div>
+<div class=grid>
+{% for l,v,i in [('QR generated',s.gen,'🔳'),('QR scanned',s.scanned,'📷'),('Authentic',s.authentic,'✅'),('Invalid / tampered',s.invalid,'🚫'),('AI text analyses',s.ai,'🧠'),('Humanized texts',s.hum,'✍️'),('Signed documents',s.docs,'📄'),('Phishing / suspicious',s.phish,'🎣'),('Safe URLs',s.safe,'🔗'),('Registered products',s.products,'📦'),('Verified products',s.verified,'🛡'),('Unverified products',s.bad,'⚠️'),('Community votes',s.votes,'🗳️'),('Reviews',s.reviews,'💬'),('Avg rating ★',s.rating,'⭐')] %}
+<div class="card stat tilt reveal"><em>{{i}}</em><b data-count="{{v}}">{{v}}</b><span>{{l}}</span></div>{% endfor %}</div>
+<div class="grid w"><div class="card reveal"><canvas id=c1></canvas></div><div class="card reveal"><canvas id=c2></canvas></div><div class="card reveal"><canvas id=c3></canvas></div></div>
+<div class="grid w"><div class="card reveal"><h3>Recent alerts</h3>{% for a in alerts %}<div class="flash {{a.level}}">{{a.message}}<br><small>{{a.created}}</small></div>{% else %}<p>No alerts.</p>{% endfor %}</div>
+<div class="card reveal"><h3>Recent activity</h3><table>{% for a in act %}<tr><td>{{a.action}}</td><td>{{a.detail}}</td><td>{{a.created}}</td></tr>{% endfor %}</table></div></div>
+<div class="card reveal"><h3>Help us improve</h3><p>You have cast <b>{{s.myvotes}}</b> vote(s). Share a review or vote in the open polls.</p><a class=btn href="{{url_for('community')}}">🗳️ Reviews &amp; Voting</a></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script>
+Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue('--mut')||'#8fa3c8';
+new Chart(c1,{type:'doughnut',data:{labels:['Authentic','Invalid','Other'],datasets:[{data:[{{s.authentic}},{{s.invalid}},{{s.scanned-s.authentic-s.invalid}}],backgroundColor:['#22c55e','#ef4444','#eab308'],borderWidth:0}]},options:{plugins:{title:{display:true,text:'QR scan results'}}}});
+new Chart(c2,{type:'bar',data:{labels:['Safe URLs','Phishing','Verified prod.','Unverified'],datasets:[{data:[{{s.safe}},{{s.phish}},{{s.verified}},{{s.bad}}],backgroundColor:['#22c55e','#ef4444','#3b82f6','#eab308'],borderRadius:8}]},options:{plugins:{legend:{display:false},title:{display:true,text:'URLs & products'}}}});
+new Chart(c3,{type:'doughnut',data:{labels:['Avg AI-like %','Avg human-like %'],datasets:[{data:[{{s.avg_ai}},{{100-s.avg_ai if s.ai else 0}}],backgroundColor:['#f97316','#22d3ee'],borderWidth:0}]},options:{plugins:{title:{display:true,text:'AI vs human (your analyses)'}}}});</script>{% endblock %}

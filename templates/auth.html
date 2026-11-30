@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block c %}<div class=authwrap>
+<div class=authhero><div class="scene big float" style="margin:auto"><div class=cube></div></div><h1>SENTINEL</h1>
+<p>AI-powered digital trust platform: post-quantum secure QR codes, AI text detection &amp; humanizer, phishing defence and product verification.</p>
+<div class=chips><span>ML-DSA-65 (PQC)</span><span>SHA-256</span><span>AES-256-GCM</span><span>AI Text Analysis</span><span>Community Voting</span></div></div>
+<div class="card auth tilt"><h2>{{ {'login':'Welcome back','register':'Create account','forgot':'Reset password','reset':'New password'}[mode] }}</h2>
+<form method=post><input type=hidden name=csrf value="{{csrf}}">
+{% if mode=='login' %}<input name=username placeholder="Username or email" required autocomplete=username><input name=password type=password placeholder=Password required autocomplete=current-password><button>Log in</button>
+<p><a href="{{url_for('register')}}">Create account</a> · <a href="{{url_for('forgot')}}">Forgot password?</a></p>
+{% elif mode=='register' %}<input name=username placeholder=Username required><input name=email type=email placeholder=Email required><input name=password type=password placeholder="Password (8+, letters & numbers)" required><button>Register</button><p><a href="{{url_for('login')}}">Back to login</a></p>
+{% elif mode=='forgot' %}<input name=email type=email placeholder=Email required><button>Generate reset link</button>{% if link %}<p style="word-break:break-all">Reset link: <a href="{{link}}">{{link}}</a></p>{% endif %}<p><a href="{{url_for('login')}}">Back</a></p>
+{% else %}<input name=password type=password placeholder="New password" required><button>Set password</button>{% endif %}</form></div></div>{% endblock %}
